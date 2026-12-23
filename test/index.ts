@@ -227,10 +227,11 @@ describe.each([{ name: 'with swap', value: true }, { name: 'without swap', value
                 offline = async () => { throw new Error('store'); };
 
             await expect(api.lock('a', () => { store.get = offline; return 42; })).resolves.toBe(42);
+            // oxlint-disable-next-line typescript/unbound-method -- the test store is made of plain functions
             store.get = setup().store.get;
             await expect(api.lock('b', () => { store.get = offline; throw error; })).rejects.toBe(error);
 
-            expect(log.mock.calls.map(([message]) => message)).toEqual([
+            expect(log.mock.calls.map(([message]) => message as string)).toEqual([
                 `@esportsplus/cron: releasing 'lock:a' failed:`,
                 `@esportsplus/cron: releasing 'lock:b' failed:`
             ]);
@@ -239,6 +240,7 @@ describe.each([{ name: 'with swap', value: true }, { name: 'without swap', value
         it('logs a failed renewal and tries again', async () => {
             let { api, store } = setup(),
                 fn = vi.fn(),
+                // oxlint-disable-next-line typescript/unbound-method -- the test store is made of plain functions
                 get = store.get,
                 log = vi.spyOn(console, 'error').mockImplementation(() => {}),
                 long = api.lock('key', () => sleep(LEASE * 2));
@@ -251,7 +253,7 @@ describe.each([{ name: 'with swap', value: true }, { name: 'without swap', value
             await api.lock('key', fn);
 
             expect(fn).not.toHaveBeenCalled();
-            expect(log.mock.calls.map(([message]) => message)).toEqual([`@esportsplus/cron: renewing 'lock:key' failed:`]);
+            expect(log.mock.calls.map(([message]) => message as string)).toEqual([`@esportsplus/cron: renewing 'lock:key' failed:`]);
 
             await vi.advanceTimersByTimeAsync(LEASE);
             await long;
@@ -261,6 +263,7 @@ describe.each([{ name: 'with swap', value: true }, { name: 'without swap', value
             let { api, store } = setup(),
                 error = new Error('store'),
                 fn = vi.fn(),
+                // oxlint-disable-next-line typescript/unbound-method -- the test store is made of plain functions
                 get = store.get;
 
             store.get = () => Promise.reject(error);

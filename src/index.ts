@@ -35,7 +35,7 @@ export default (factory: (field: string) => Store) => {
 
             function schedule() {
                 clearTimeout(timer);
-                timer = setTimeout(run, wait ?? Math.floor(Math.random() * (WAIT_MAX - WAIT_MIN)) + WAIT_MIN);
+                timer = setTimeout(() => void run(), wait ?? Math.floor(Math.random() * (WAIT_MAX - WAIT_MIN)) + WAIT_MIN);
             }
 
             async function run() {

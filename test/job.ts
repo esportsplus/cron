@@ -105,7 +105,7 @@ describe('job', () => {
         new Job({ cronTime: '@daily', onTick: () => {}, start: true });
         new Job({ cronTime: '@daily', onTick: () => {}, start: true, unrefTimeout: true });
 
-        expect(timers.mock.results.map(({ value }) => value.hasRef())).toEqual([true, false]);
+        expect(timers.mock.results.map(({ value }) => (value as NodeJS.Timeout).hasRef())).toEqual([true, false]);
     });
 
     it('runs at once with runOnInit', async () => {
@@ -124,6 +124,7 @@ describe('job', () => {
                 onComplete: () => { order.push('complete'); },
                 onTick: async () => {
                     order.push('start');
+                    // oxlint-disable-next-line standards/no-fixed-sleep -- fake timers, this is how long the run takes
                     await new Promise((resolve) => setTimeout(resolve, 2500));
                     order.push('end');
                 },

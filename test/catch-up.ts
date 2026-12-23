@@ -269,12 +269,12 @@ describe('catchUp', () => {
     });
 
     it('reports a past date without a record, and rejects an invalid one', async () => {
-        let errorHandler = vi.fn(),
+        let errorHandler = vi.fn<(error: unknown) => void>(),
             { onTick } = start({ cronTime: new Date(NOW - 1), errorHandler });
 
         await vi.advanceTimersByTimeAsync(1000);
         expect(errorHandler).toHaveBeenCalledTimes(1);
-        expect(errorHandler.mock.calls[0][0].message).toContain('no record');
+        expect((errorHandler.mock.calls[0][0] as Error).message).toContain('no record');
         expect(onTick).not.toHaveBeenCalled();
         expect(() => start({ cronTime: new Date(NaN) })).toThrow('invalid');
     });
@@ -352,6 +352,7 @@ describe('catchUp', () => {
 
         let { job } = start({
             onTick: async () => {
+                // oxlint-disable-next-line standards/no-fixed-sleep -- fake timers, this is how long the run takes
                 await new Promise((resolve) => setTimeout(resolve, 500));
                 done = true;
             },
@@ -379,7 +380,7 @@ describe('catchUp', () => {
 
     it('every accepts it', async () => {
         let onTick = vi.fn(),
-            store: Store = { get: async (key) => data.get(key) as any, set: async (key, value) => data.set(key, value) },
+            store: Store = { get: async (key) => data.get(key) as never, set: async (key, value) => data.set(key, value) },
             { every } = cron(() => store),
             run = () => jobs.push(every('30m', onTick, { catchUp: 'sync' }));
 

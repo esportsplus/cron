@@ -97,17 +97,19 @@ export default (store: Store) => {
 
         let timer: ReturnType<typeof setInterval> | undefined;
 
+        async function renew() {
+            try {
+                if (!await owned(state)) {
+                    clearInterval(timer);
+                }
+            }
+            catch (e) {
+                console.error(`@esportsplus/cron: renewing '${key}' failed:`, e);
+            }
+        }
+
         if (!timeout) {
-            timer = setInterval(async () => {
-                try {
-                    if (!await owned(state)) {
-                        clearInterval(timer);
-                    }
-                }
-                catch (e) {
-                    console.error(`@esportsplus/cron: renewing '${key}' failed:`, e);
-                }
-            }, RENEW);
+            timer = setInterval(() => void renew(), RENEW);
             timer.unref?.();
         }
 
