@@ -1,12 +1,13 @@
 {
     "author": "ICJR",
-    "dependencies": {
-        "cron": "^4.4.0"
-    },
     "devDependencies": {
         "@esportsplus/typescript": "^0.41.0",
-        "@types/node": "^26.4.1"
+        "@types/node": "^26.4.1",
+        "vitest": "^5.1.2"
     },
+    "files": [
+        "build"
+    ],
     "main": "build/index.js",
     "name": "@esportsplus/cron",
     "private": false,
@@ -16,8 +17,10 @@
     },
     "scripts": {
         "build": "tsc -p tsconfig.build.json",
-        "prepublishOnly": "pnpm build"
+        "prepublishOnly": "pnpm build",
+        "test": "vitest run"
     },
+    "sideEffects": false,
     "type": "module",
     "types": "build/index.d.ts",
     "version": "0.2.6"
