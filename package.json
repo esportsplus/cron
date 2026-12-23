@@ -23,5 +23,5 @@
     "sideEffects": false,
     "type": "module",
     "types": "build/index.d.ts",
-    "version": "0.2.6"
+    "version": "0.3.0"
 }
